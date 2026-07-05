@@ -1,0 +1,12 @@
+fastapi
+uvicorn
+sqlalchemy
+psycopg2-binary
+redis
+chromadb
+neo4j
+langchain
+langgraph
+langchain-openai
+python-dotenv
+pydantic
