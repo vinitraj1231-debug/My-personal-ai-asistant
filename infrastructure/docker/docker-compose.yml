@@ -1,42 +1,44 @@
-version: '3.8'
-
 services:
   core-orchestrator:
-    build: .
+    build:
+      context: ../../
+      dockerfile: Dockerfile
     environment:
       - REDIS_HOST=redis
       - POSTGRES_HOST=postgres
       - MONGO_URI=mongodb://mongodb:27017/
     volumes:
-      - ./brain/models:/app/brain/models
+      - ../../brain/models:/app/brain/models
     depends_on:
       - redis
       - postgres
       - mongodb
 
   vision-cpp:
-    build: ./services/cpp
+    build:
+      context: ../../services/cpp
     # GPU configuration if available
 
   data-java:
     build:
-      context: ./services/java
+      context: ../../services/java
       dockerfile: ../../infrastructure/docker/Java.Dockerfile
 
   agent-swift:
     build:
-      context: ./services/swift
+      context: ../../services/swift
       dockerfile: ../../infrastructure/docker/Swift.Dockerfile
 
   analytics-r:
     image: r-base
     volumes:
-      - ./services/r:/app
+      - ../../services/r:/app
     working_dir: /app
     command: Rscript analytics.R
 
   dashboard:
-    build: ./services/node
+    build:
+      context: ../../services/node
     ports:
       - "3000:3000"
 
@@ -62,7 +64,7 @@ services:
   prometheus:
     image: prom/prometheus
     volumes:
-      - ./infrastructure/monitoring/prometheus.yml:/etc/prometheus/prometheus.yml
+      - ../monitoring/prometheus.yml:/etc/prometheus/prometheus.yml
     ports:
       - "9090:9090"
 
