@@ -1,3 +1,4 @@
+import asyncio
 from typing import List, Dict, Any
 from .base_agent import BaseAgent
 
@@ -28,8 +29,11 @@ class TeamManager:
         if team_id not in self.teams:
             raise ValueError(f"Team {team_id} not found")
 
-        results = []
-        for agent in self.teams[team_id].members:
-            result = await agent.process_task(task)
-            results.append(result)
+        # Use asyncio.gather for parallel processing
+        tasks = [agent.process_task(task) for agent in self.teams[team_id].members]
+        results = await asyncio.gather(*tasks)
         return results
+
+    def get_team_by_capability(self, capability: str) -> List[str]:
+        """Find agents with a specific capability."""
+        return [name for name, agent in self.agents.items() if capability in agent.metadata.capabilities]

@@ -1,6 +1,8 @@
 import asyncio
 import unittest
+from fastapi.testclient import TestClient
 from agents.core.team_manager import TeamManager, BaseAgent
+from main import app
 
 class MockAgent(BaseAgent):
     async def process_task(self, task):
@@ -21,6 +23,20 @@ class TestAgentSystem(unittest.IsolatedAsyncioTestCase):
         results = await manager.broadcast_task("TeamA", {"cmd": "test"})
         self.assertEqual(len(results), 2)
         self.assertTrue(results[0]["done"])
+
+    async def test_api_endpoints(self):
+        client = TestClient(app)
+
+        # Test Health
+        response = client.get("/health")
+        self.assertEqual(response.status_code, 200)
+        self.assertEqual(response.json()["status"], "online")
+
+        # Test Execution (Startup event must have run or we use TestClient context)
+        with TestClient(app) as ac:
+            response = ac.post("/execute", json={"description": "Test Task"})
+            self.assertEqual(response.status_code, 200)
+            self.assertIn("results", response.json())
 
 if __name__ == "__main__":
     unittest.main()
